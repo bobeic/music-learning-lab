@@ -5,21 +5,38 @@ const NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A�
 /**
  * Finds the pitch of a sound with the McLeod pitch method (normalised square difference).
  * It compares the signal with a delayed copy of itself; the first strong match is one period.
- * Picking the *first* peak above 90% of the best one avoids octave mistakes, which matter on
- * guitar because the low strings are often quieter than their own second harmonic.
- * Returns -1 for silence or noise. Searches 60–700 Hz, which covers a guitar in standard tuning.
+ *
+ * Tuned on real acoustic guitar recordings, not just test tones:
+ * - Filters first: a high-pass at 70 Hz removes mains hum and rumble, a low-pass at 1 kHz
+ *   removes hiss and the high overtones that confuse the match.
+ * - Only takes the top of each "hill" of the match curve (key maxima), then the first hill
+ *   that is at least 90% as good as the best one.
+ * - No loudness gate to speak of: a fading string is still worth reading. Noise is rejected
+ *   by how clean the match is (clarity) instead.
+ * Returns -1 for silence or noise. Searches 70–700 Hz, which covers a guitar in standard tuning.
  */
-export function detectPitch(x: Float32Array, sampleRate: number, window = 2048): number {
+export function detectPitch(input: Float32Array, sampleRate: number): number {
+  const n = Math.min(4096, input.length)
+  const off = input.length - n
+  const x = new Float32Array(n)
+  let mean = 0
+  for (let i = 0; i < n; i++) mean += input[off + i]
+  mean /= n
   let rms = 0
-  for (const v of x) rms += v * v
-  rms = Math.sqrt(rms / x.length)
-  if (rms < 0.008) return -1
+  for (let i = 0; i < n; i++) {
+    const v = input[off + i] - mean
+    x[i] = v
+    rms += v * v
+  }
+  if (Math.sqrt(rms / n) < 0.0003) return -1
+  biquad(x, sampleRate, 'highpass', 70)
+  biquad(x, sampleRate, 'highpass', 70)
+  biquad(x, sampleRate, 'lowpass', 1000)
 
-  const n = Math.min(window, x.length)
   const minT = Math.floor(sampleRate / 700)
-  const maxT = Math.min(Math.ceil(sampleRate / 60), n - 2)
+  const maxT = Math.min(Math.ceil(sampleRate / 70), Math.floor(n / 2))
   const d = new Float32Array(maxT + 2)
-  for (let t = minT - 1; t <= maxT + 1; t++) {
+  for (let t = 0; t <= maxT + 1; t++) {
     let acf = 0
     let m = 0
     for (let i = 0; i < n - t; i++) {
@@ -31,16 +48,24 @@ export function detectPitch(x: Float32Array, sampleRate: number, window = 2048):
     d[t] = m ? (2 * acf) / m : 0
   }
 
+  // Key maxima: the highest point of each positive hill, after the curve first dips below zero.
   const peaks: number[] = []
   let max = 0
-  for (let t = minT; t <= maxT; t++) {
-    if (d[t] > 0 && d[t] > d[t - 1] && d[t] >= d[t + 1]) {
-      peaks.push(t)
-      if (d[t] > max) max = d[t]
+  let t = 1
+  while (t <= maxT && d[t] > 0) t++
+  let top = -1
+  for (; t <= maxT; t++) {
+    if (d[t] > 0) {
+      if (top < 0 || d[t] > d[top]) top = t
+    } else if (top >= 0) {
+      peaks.push(top)
+      max = Math.max(max, d[top])
+      top = -1
     }
   }
-  if (max < 0.75) return -1
-  const T = peaks.find((t) => d[t] >= 0.9 * max)!
+  if (max < 0.6) return -1 // not clear enough: noise, or two strings at once
+  const T = peaks.find((p) => p >= minT && d[p] >= 0.9 * max)
+  if (T === undefined) return -1
   // Parabolic interpolation between samples for sub-sample accuracy.
   const a = d[T - 1]
   const b = d[T]
@@ -48,6 +73,41 @@ export function detectPitch(x: Float32Array, sampleRate: number, window = 2048):
   const den = a - 2 * b + c
   const shift = den ? (a - c) / (2 * den) : 0
   return sampleRate / (T + shift)
+}
+
+/** A standard 2nd-order filter (RBJ cookbook), applied in place. */
+function biquad(x: Float32Array, sampleRate: number, type: 'lowpass' | 'highpass', freq: number): void {
+  const w = (2 * Math.PI * freq) / sampleRate
+  const cw = Math.cos(w)
+  const alpha = Math.sin(w) / Math.SQRT2
+  const [b0, b1, b2] = type === 'lowpass' ? [(1 - cw) / 2, 1 - cw, (1 - cw) / 2] : [(1 + cw) / 2, -(1 + cw), (1 + cw) / 2]
+  const a0 = 1 + alpha
+  const a1 = -2 * cw
+  const a2 = 1 - alpha
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0
+  for (let i = 0; i < x.length; i++) {
+    const v = x[i]
+    const y = (b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0
+    x2 = x1
+    x1 = v
+    y2 = y1
+    y1 = y
+    x[i] = y
+  }
+}
+
+/**
+ * As a plucked string fades, its lowest note fades faster than its overtone an octave up,
+ * so any pitch detector sometimes reads a low string an octave high. None of the open
+ * strings is an octave above another, so if half (or double) the reading is much closer to
+ * the string we're tuning (or to any string), use that instead.
+ */
+export function foldOctave(f: number, targets: number[]): number {
+  const dist = (g: number) => Math.min(...targets.map((t) => Math.abs(cents(g, t))))
+  const here = dist(f)
+  if (here <= 100) return f
+  for (const g of [f / 2, f * 2]) if (dist(g) <= 100 && dist(g) < here) return g
+  return f
 }
 
 /** Cents between two frequencies: 100 cents = one semitone (one fret). */

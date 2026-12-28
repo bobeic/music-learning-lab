@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CHORDS, MODULES, PATTERNS, STRINGS, chordFreqs, knownChords, pairName } from '../src/lib/course.ts'
-import { advice, cents, detectPitch, median, nearestString, noteOf } from '../src/lib/pitch.ts'
+import { advice, cents, detectPitch, foldOctave, median, nearestString, noteOf } from '../src/lib/pitch.ts'
 import { type Score, bestAndLast, historyFor, localDate, notionSummary, pairsWithScores } from '../src/lib/scores.ts'
 import { pluckSamples } from '../src/lib/synth.ts'
 
@@ -57,6 +57,23 @@ describe('pitch detection', () => {
   it('hears a slightly flat string as flat', () => {
     const f = detectPitch(tone(110 * 2 ** (-12 / 1200)), SR)
     expect(cents(f, 110)).toBeCloseTo(-12, 0)
+  })
+  it('reads a fading string with mains hum and hiss, like a phone mic', () => {
+    let seed = 1
+    const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296) * 2 - 1
+    for (const s of STRINGS) {
+      // Weak fundamental, strong overtones, quiet, plus 50 Hz hum and noise.
+      const x = tone(s.freq, [0.004, 0.012, 0.006, 0.003]).map((v, i) => v + 0.004 * Math.sin((2 * Math.PI * 50 * i) / SR) + 0.0015 * rand())
+      const f = foldOctave(detectPitch(x, SR), STRINGS.map((t) => t.freq))
+      expect(Math.abs(cents(f, s.freq)), s.name).toBeLessThan(3)
+    }
+  })
+  it('folds an octave-high reading back to the string', () => {
+    const all = STRINGS.map((t) => t.freq)
+    expect(foldOctave(164.8, all)).toBeCloseTo(82.4, 1) // low E read an octave up
+    expect(foldOctave(220, all)).toBe(110)
+    expect(foldOctave(112, all)).toBe(112) // already near a string: leave it
+    expect(foldOctave(164.8, [164.8])).toBe(164.8)
   })
   it('ignores silence', () => {
     expect(detectPitch(new Float32Array(4096), SR)).toBe(-1)
