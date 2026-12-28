@@ -54,3 +54,20 @@ export function blip(when: number, high: boolean, seconds = 0.05): OscillatorNod
   o.stop(when + seconds + 0.02)
   return o
 }
+
+/** A soft, steady note to sing back. Returns the oscillator so it can be cancelled. */
+export function hum(freq: number, when: number, seconds: number): OscillatorNode {
+  const a = audio()
+  const o = a.createOscillator()
+  const g = a.createGain()
+  o.type = 'triangle' // a few soft overtones: easier to hear on a phone speaker than a pure tone
+  o.frequency.value = freq
+  g.gain.setValueAtTime(0, when)
+  g.gain.linearRampToValueAtTime(0.4, when + 0.04)
+  g.gain.setValueAtTime(0.4, when + seconds - 0.1)
+  g.gain.linearRampToValueAtTime(0, when + seconds - 0.02)
+  o.connect(g).connect(a.destination)
+  o.start(when)
+  o.stop(when + seconds)
+  return o
+}

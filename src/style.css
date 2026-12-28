@@ -112,3 +112,25 @@ input[type=range]{accent-color:var(--acc);width:200px;height:44px}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .res{margin:0;padding-left:20px;display:grid;gap:6px}
 .chip.done{border-color:var(--ok)}
+
+/* singing */
+nav a[hidden]{display:none}
+.switch{display:flex;background:var(--wood2);border-radius:999px;padding:4px}
+.switch a{min-height:44px;display:flex;align-items:center;padding:0 18px;border-radius:999px;color:#e6d6c7;font-weight:600;text-decoration:none}
+.switch a[aria-current]{background:var(--woodink);color:var(--wood)}
+.by{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.vrow .t{font-weight:500}
+.step .vid{margin:6px 0 10px}
+.stage{background:var(--wood);color:var(--woodink);border-radius:20px;padding:18px;text-align:center}
+.stage svg{width:100%;max-width:760px;display:block;margin:8px auto}
+.stage #sbPhase{font:700 34px/1.1 "Barlow Condensed",sans-serif;min-height:38px}
+.stage.sing #sbPhase{color:#3fe0c5}
+.stage #sbMsg{margin:4px auto 12px;max-width:52ch}.stage #sbMsg:empty{display:none}
+a.btn{text-decoration:none}
+@media(max-width:600px){
+ #sgLessons li{grid-template-columns:44px minmax(0,1fr)}
+ #sgLessons li>.row{grid-column:2;margin-bottom:8px}
+ .vrow{grid-template-columns:minmax(0,1fr);gap:6px}
+ #v-sing .row .btn.sm,.vrow .btn.sm{min-width:92px}
+}

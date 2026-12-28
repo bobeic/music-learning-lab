@@ -15,8 +15,9 @@
   </head>
 <body>
 <header><div class="wrap">
- <div class="top"><div><h1>Music Learning Lab</h1><p>Tune, learn the shapes, do your 15 minutes.</p></div></div>
- <nav aria-label="Sections"><a href="#practice" data-tab="practice">Practice</a><a href="#tune" data-tab="tune">Tuner</a><a href="#chords" data-tab="chords">Chords</a></nav>
+ <div class="top"><div><h1>Music Learning Lab</h1><p id="tagline"></p></div>
+  <div class="switch" role="group" aria-label="What to practise"><a href="#practice" data-area="guitar">Guitar</a><a href="#sing" data-area="singing">Singing</a></div></div>
+ <nav aria-label="Sections"><a href="#practice" data-tab="practice" data-in="guitar">Practice</a><a href="#tune" data-tab="tune" data-in="guitar">Tuner</a><a href="#chords" data-tab="chords" data-in="guitar">Chords</a><a href="#sing" data-tab="sing" data-in="singing">Practice</a><a href="#singback" data-tab="singback" data-in="singing">Sing it back</a></nav>
 </div></header>
 <main class="wrap">
 
@@ -87,6 +88,52 @@
  <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Chords</h2><div class="chips" id="chPick" role="group" aria-label="Filter by week"></div></div>
  <p class="muted" style="margin-top:0">Tap a chord to hear it. Dots show the finger: 1 index, 2 middle, 3 ring. <b>×</b> means don't play that string, <b>○</b> means play it open.</p>
  <div class="chords" id="chordGrid"></div>
+</section>
+
+<section id="v-sing" hidden>
+ <p class="muted small" style="margin:0 0 6px">Beginner singing · 7 modules, a week or two each</p>
+ <div class="row spread" style="margin-bottom:6px">
+  <h2 id="sgTitle">Module 1</h2>
+  <div class="chips" id="sgPick" role="group" aria-label="Singing module"></div>
+ </div>
+ <p id="sgFocus" style="margin:0 0 16px;max-width:70ch"></p>
+ <div class="card">
+  <h3>Lessons <span id="sgCount" class="muted small"></span></h3>
+  <p class="muted small" style="margin:4px 0 10px">Free video lessons, in order. Watch one or two a day and tick them off.</p>
+  <div data-at="lessons"><div id="sgPlayer"></div><ol class="lessons" id="sgLessons"></ol></div>
+  <p class="small" style="margin:12px 0 0"><b>Move on when:</b> <span id="sgReady"></span></p>
+ </div>
+ <div class="row spread" style="margin:28px 0 12px"><h2 style="margin:0">Today's practice</h2><div class="chips" id="sgVoice" role="group" aria-label="Your voice"></div></div>
+ <div class="steps" id="sgSteps"></div>
+ <div class="note warn" style="margin-top:20px"><b>Singing should never hurt.</b> If it does, or you go hoarse, stop for the day. Sip water, and don't practise through a sore throat. See your GP if your voice stays hoarse for more than two to three weeks.</div>
+ <div class="card" style="margin-top:16px">
+  <h2>More free help</h2>
+  <ul class="res" id="sgResources"></ul>
+  <p class="muted small" style="margin:8px 0 0">Videos belong to their teachers and play from YouTube. The order, exercises and song picks are ours.</p>
+ </div>
+</section>
+
+<section id="v-singback" hidden>
+ <div class="row spread"><h2>Sing it back</h2><div class="chips" id="sbVoice" role="group" aria-label="Your voice"></div></div>
+ <p class="muted" style="margin:10px 0 14px">The app plays a few notes, then you sing them. Any octave counts.</p>
+ <div class="chips" id="sbPick" role="group" aria-label="Exercise" style="margin-bottom:14px"></div>
+ <div class="stage" id="sbStage">
+  <p class="dim" id="sbRound" style="margin:0"></p>
+  <div id="sbPhase" aria-live="polite"></div>
+  <svg id="sbRoll" viewBox="0 0 640 260" role="img" aria-label="The notes to sing, with your voice drawn over them"></svg>
+  <p id="sbMsg" aria-live="polite"></p>
+  <div class="row center"><button class="btn big" id="sbGo">Start</button><button class="btn ghost light" id="sbHear" style="margin:0">Just play it</button></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <p id="sbWhat" style="margin:0 0 10px;font-weight:600"></p>
+  <div class="row"><span>Starting note</span><button class="chip" data-shift="-1" aria-label="Start one note lower">−</button><b id="sbStart" style="min-width:42px;text-align:center"></b><button class="chip" data-shift="1" aria-label="Start one note higher">+</button><span class="muted small">Too low or too high for you? Move it until it feels like talking.</span></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h2>Notes in tune</h2>
+  <p class="muted small" style="margin-top:0">Percent per run, oldest to newest, with your best on the right. Saved on this device.</p>
+  <div class="prog" id="sbProg"></div>
+ </div>
+ <p class="muted small">No sound on iPhone? Turn the ringer switch on. The microphone is only listened to on your device, never recorded or sent anywhere.</p>
 </section>
 </main>
 
