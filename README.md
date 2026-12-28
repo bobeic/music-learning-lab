@@ -1,14 +1,15 @@
 # Music Learning Lab
 
-Toby's music practice app. Right now it's for guitar, following the
-[4-week beginner chord course](https://app.notion.com/p/436cfe2d6cd6813ca79dec304759ac3c) in Notion.
+Toby's music practice app. Right now it's for guitar, following
+[JustinGuitar's free Beginner Course, Grade 1](https://www.justinguitar.com/begin) (7 modules).
 
-- **Practice:** pick your course week and do the 15 minutes: tune, chord shapes, one-minute
-  chord changes (with a 3-2-1 count-in timer and saved scores), then the week's songs with the
-  capo fret and a strum guide that clicks and lights up the strumming pattern.
+- **Practice:** pick your Grade 1 module. Watch Justin's lesson videos in the app and tick them off,
+  then do the daily practice: tune, chord shapes, one-minute chord changes (3-2-1 count-in timer,
+  saved scores), and a strum guide that clicks and lights up the module's pattern, plus songs from
+  your own Spotify likes that fit the chords you know.
 - **Tuner:** listens through the microphone and finds the nearest string. Tap a string to hear
   its note and tune by ear.
-- **Chords:** the course's 9 chords with finger numbers. Tap one to hear it.
+- **Chords:** the 8 Grade 1 chords (and easy Fmaj7/Bm7 for songs) with finger numbers. Tap one to hear it.
 
 Live app: https://bobeic.github.io/music-learning-lab/ (Safari → Share → Add to Home Screen).
 Works offline once installed.
@@ -25,7 +26,7 @@ npm run build      # static site in dist/
 
 ## How it works
 
-- `src/lib/course.ts`: the course (chords, weeks, songs, strum patterns). Edit here if the Notion course changes.
+- `src/lib/course.ts`: Grade 1 modules (lesson video ids from Justin's Grade 1 YouTube playlist, our summaries, practice pairs, strum patterns, songs) and the chord shapes.
 - `src/lib/pitch.ts`: pitch detection for the tuner (McLeod pitch method).
 - `src/lib/synth.ts`: the plucked-string sound for chords and reference notes (Karplus-Strong).
 - `src/lib/scores.ts`: one-minute change scores and the Notion summary.
@@ -33,3 +34,9 @@ npm run build      # static site in dist/
 
 Scores are kept in the browser (localStorage). "Copy scores for Notion" copies a summary
 to paste into the course page's progress log.
+
+## About the lessons
+
+Lesson videos are Justin Sandercoe's (JustinGuitar), embedded from YouTube (privacy-enhanced
+mode, loaded only when you tap Watch). The app doesn't copy his text, tabs or videos; the
+module summaries, practice plan and song picks are ours.

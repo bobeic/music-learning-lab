@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CHORDS, PATTERNS, STRINGS, WEEKS, chordFreqs, knownChords, pairName } from '../src/lib/course.ts'
+import { CHORDS, MODULES, PATTERNS, STRINGS, chordFreqs, knownChords, pairName } from '../src/lib/course.ts'
 import { advice, cents, detectPitch, foldOctave, median, nearestString, noteOf } from '../src/lib/pitch.ts'
 import { type Score, bestAndLast, historyFor, localDate, notionSummary, pairsWithScores } from '../src/lib/scores.ts'
 import { pluckSamples } from '../src/lib/synth.ts'
@@ -15,18 +15,28 @@ function tone(f: number, amps = [0.3, 0.25, 0.2, 0.1], n = 4096): Float32Array {
 
 describe('course data', () => {
   it('every chord the course uses has a diagram', () => {
-    for (const w of WEEKS) {
-      for (const c of [...w.chords, ...w.changes.flat(), ...w.songs.flatMap((s) => s.parts.flatMap((p) => p[1].split(' ')))])
+    for (const m of MODULES) {
+      for (const c of [...m.newChords, ...m.changes.flat(), ...m.songs.flatMap((s) => s.parts.flatMap((p) => p[1].split(' ')))])
         expect(CHORDS[c], c).toBeDefined()
-      expect(PATTERNS[w.pattern].slots).toHaveLength(8)
+      const p = PATTERNS[m.pattern]
+      expect(p.counts).toHaveLength(p.slots.length)
     }
+  })
+  it('only practises changes between chords already learned', () => {
+    for (const m of MODULES) for (const c of m.changes.flat()) expect(knownChords(m.n), `module ${m.n}: ${c}`).toContain(c)
+  })
+  it('has every Grade 1 lesson once, with a video id', () => {
+    const ids = MODULES.flatMap((m) => m.lessons.map((l) => l.id))
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const id of ids) expect(id).toMatch(/^[\w-]{11}$/)
+    expect(MODULES).toHaveLength(7)
   })
   it('fingers only where a fret is pressed', () => {
     for (const [name, c] of Object.entries(CHORDS)) c.frets.forEach((f, i) => expect(f > 0, `${name} string ${i}`).toBe(c.fingers[i] > 0))
   })
   it('builds up the chord list week by week', () => {
-    expect(knownChords(1)).toEqual(['A', 'D', 'E'])
-    expect(knownChords(4)).toHaveLength(9)
+    expect(knownChords(1)).toEqual(['D', 'A'])
+    expect(knownChords(7)).toEqual(['D', 'A', 'E', 'Em', 'Am', 'Dm', 'C', 'G'])
     expect(pairName(['A', 'D'])).toBe('A → D')
   })
   it('works out the notes of a chord', () => {
@@ -98,7 +108,7 @@ describe('plucked-string synth', () => {
 })
 
 describe('scores', () => {
-  const s = (change: string, score: number, week: number, at: string): Score => ({ change, score, week, at, date: at.slice(0, 10) })
+  const s = (change: string, score: number, module: number, at: string): Score => ({ change, score, module, at, date: at.slice(0, 10) })
   const all = [s('A → D', 12, 1, '2026-12-21T10:00:00Z'), s('D → E', 9, 1, '2026-12-21T10:05:00Z'), s('A → D', 15, 1, '2026-12-22T10:00:00Z'), s('G → D', 7, 2, '2026-12-29T10:00:00Z')]
   it('tracks best and last per pair', () => {
     expect(historyFor(all, 'A → D').map((x) => x.score)).toEqual([12, 15])
@@ -109,7 +119,10 @@ describe('scores', () => {
     expect(pairsWithScores(all, ['G → D', 'D → Em'])).toEqual(['G → D', 'A → D', 'D → E'])
   })
   it('writes a summary for the Notion progress log', () => {
-    expect(notionSummary(all)).toBe('- Week 1: A → D 12, 15 · D → E 9\n- Week 2: G → D 7')
+    expect(notionSummary(all)).toBe('- Module 1: A → D 12, 15 · D → E 9\n- Module 2: G → D 7')
+    // Scores saved under the old 4-week course still show up, first.
+    const old: Score = { change: 'A → D', score: 5, week: 1, date: '2026-12-20', at: '2026-12-20T10:00:00Z' }
+    expect(notionSummary([...all, old]).split('\n')[0]).toBe('- Old course week 1: A → D 5')
   })
   it('uses the local date', () => {
     expect(localDate(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05')
