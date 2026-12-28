@@ -2,13 +2,11 @@ import { STRINGS } from '../lib/course.ts'
 import { IN_TUNE_CENTS, advice, cents, detectPitch, foldOctave, median, nearestString, noteOf } from '../lib/pitch.ts'
 import { audio, pluck } from './audio.ts'
 import { $, esc } from './dom.ts'
+import { type Mic, micError, openMic } from './mic.ts'
 
 const ORDINAL = ['6th, thickest', '5th', '4th', '3rd', '2nd', '1st, thinnest']
 
-let stream: MediaStream | null = null
-let source: MediaStreamAudioSourceNode | null = null
-let analyser: AnalyserNode | null = null
-let buf = new Float32Array(4096)
+let mic: Mic | null = null
 let raf = 0
 let lastRun = 0
 let lastHeard = 0
@@ -38,7 +36,7 @@ export function initTuner(): void {
     $('tSub').textContent =
       lock < 0 ? 'Finding the nearest string by itself.' : `Tuning only the ${STRINGS[i].name} string (${ORDINAL[i]}). Tap it again to go back to automatic.`
   })
-  $('micBtn').addEventListener('click', () => (stream ? stopTuner() : void startTuner()))
+  $('micBtn').addEventListener('click', () => (mic ? stopTuner() : void startTuner()))
 }
 
 function renderStrings(): void {
@@ -51,27 +49,13 @@ function renderStrings(): void {
 async function startTuner(): Promise<void> {
   const msg = $('micMsg')
   msg.hidden = true
-  // Make the audio engine now, while we're still inside the tap. iPhones won't start it later
-  // (after waiting for the mic permission), and then the tuner hears only silence.
-  const a = audio()
   try {
-    // Echo cancellation and noise suppression are made for voices and would bend the pitch.
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+    mic = await openMic()
   } catch (e) {
-    stream = null
     msg.hidden = false
-    msg.textContent =
-      (e as DOMException)?.name === 'NotFoundError'
-        ? 'No microphone found on this device.'
-        : 'The app needs the microphone to hear your guitar. Allow it in your browser settings and try again. You can still tune by ear: tap a string under the dial to hear its note.'
+    msg.textContent = `${micError(e, 'to hear your guitar')} You can still tune by ear: tap a string under the dial to hear its note.`
     return
   }
-  if (a.state !== 'running') await a.resume()
-  source = a.createMediaStreamSource(stream)
-  analyser = a.createAnalyser()
-  analyser.fftSize = 4096
-  buf = new Float32Array(analyser.fftSize)
-  source.connect(analyser)
   $('micBtn').textContent = 'Stop tuner'
   $('cents').textContent = 'Listening… pluck a string'
   raf = requestAnimationFrame(tick)
@@ -79,20 +63,17 @@ async function startTuner(): Promise<void> {
 
 export function stopTuner(): void {
   cancelAnimationFrame(raf)
-  stream?.getTracks().forEach((t) => t.stop())
-  stream = null
-  source?.disconnect()
-  source = null
+  mic?.stop()
+  mic = null
   readings = []
   $('micBtn').textContent = 'Start tuner'
 }
 
 function tick(now: number): void {
   raf = requestAnimationFrame(tick)
-  if (!analyser || now - lastRun < 45) return // about 20 readings a second is plenty
+  if (!mic || now - lastRun < 45) return // about 20 readings a second is plenty
   lastRun = now
-  analyser.getFloatTimeDomainData(buf)
-  const f = detectPitch(buf, audio().sampleRate)
+  const f = detectPitch(mic.read(), audio().sampleRate)
   const gauge = $('gauge')
   if (f < 0) {
     if (readings.length && now - lastHeard > 900) {

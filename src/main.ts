@@ -1,18 +1,34 @@
 import './style.css'
 import { EXTRA_CHORDS, MODULES, knownChords } from './lib/course.ts'
 import { strum } from './ui/audio.ts'
-import { $, chordButton } from './ui/dom.ts'
+import { $, chordButton, store } from './ui/dom.ts'
 import { initPractice, stopMet } from './ui/practice.ts'
+import { initSingback, renderSingback, stopSingback } from './ui/singback.ts'
+import { initSinging, renderSinging, stopSingVideo } from './ui/singing.ts'
 import { initTuner, stopTuner } from './ui/tuner.ts'
 
-const TABS = ['practice', 'tune', 'chords'] as const
+const TABS = { practice: 'guitar', tune: 'guitar', chords: 'guitar', sing: 'singing', singback: 'singing' } as const
+type Tab = keyof typeof TABS
+const TAGLINE = { guitar: 'Tune, learn the shapes, do your 15 minutes.', singing: 'Warm up, match some notes, sing something.' }
 
-function show(tab: string): void {
-  const t = (TABS as readonly string[]).includes(tab) ? tab : 'practice'
-  for (const x of TABS) $(`v-${x}`).hidden = x !== t
-  document.querySelectorAll<HTMLElement>('nav a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.tab === t))
+function show(hash: string): void {
+  // No tab in the address: open whichever of guitar or singing was used last.
+  const t: Tab = hash in TABS ? (hash as Tab) : store.get<string>('area', 'guitar') === 'singing' ? 'sing' : 'practice'
+  const area: keyof typeof TAGLINE = TABS[t]
+  store.set('area', area)
+  for (const x of Object.keys(TABS)) $(`v-${x}`).hidden = x !== t
+  document.querySelectorAll<HTMLElement>('nav a').forEach((a) => {
+    a.hidden = a.dataset.in !== area
+    a.toggleAttribute('aria-current', a.dataset.tab === t)
+  })
+  document.querySelectorAll<HTMLElement>('.switch a').forEach((a) => a.toggleAttribute('aria-current', a.dataset.area === area))
+  $('tagline').textContent = TAGLINE[area]
   if (t !== 'tune') stopTuner()
   if (t !== 'practice') stopMet()
+  if (t !== 'singback') stopSingback()
+  if (t === 'singback') renderSingback()
+  if (t === 'sing') renderSinging()
+  else stopSingVideo()
 }
 
 let chordFilter = 0
@@ -38,6 +54,8 @@ document.addEventListener('click', (e) => {
 
 initTuner()
 initPractice()
+initSinging()
+initSingback()
 renderChords()
 addEventListener('hashchange', () => show(location.hash.slice(1)))
 show(location.hash.slice(1))

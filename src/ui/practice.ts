@@ -1,7 +1,8 @@
-import { GRADE1_PLAYLIST, MODULES, PATTERNS, RESOURCES, embedUrl, knownChords, pairName, watchUrl } from '../lib/course.ts'
+import { GRADE1_PLAYLIST, MODULES, PATTERNS, RESOURCES, knownChords, pairName, watchUrl } from '../lib/course.ts'
 import { type Score, bestAndLast, historyFor, localDate, notionSummary, pairsWithScores } from '../lib/scores.ts'
 import { audio, blip } from './audio.ts'
 import { $, chordButton, esc, store } from './dom.ts'
+import { lessonRows, playerHtml } from './lessons.ts'
 
 let mod = store.get('gp.module', 1)
 let pair = 0
@@ -124,18 +125,8 @@ function renderLessons(): void {
   const n = m.lessons.filter((l) => watched[l.id]).length
   $('lessonCount').textContent = `${n} of ${m.lessons.length} watched`
   const cur = m.lessons.find((l) => l.id === playing)
-  // The player loads only when asked: nothing is sent to YouTube until you tap Watch.
-  $('player').innerHTML = cur
-    ? `<div class="vid"><iframe src="${embedUrl(cur.id)}" title="${esc(cur.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
-    : ''
-  $('lessons').innerHTML = m.lessons
-    .map((l) => {
-      const on = !!watched[l.id]
-      return `<li class="${on ? 'done' : ''}"><button class="tick" data-watched="${l.id}" aria-pressed="${on}" aria-label="Watched ${esc(l.title)}">${on ? '✓' : ''}</button>
-      <span class="t">${esc(l.title)}${l.songs ? '<span class="songtag">songs</span>' : ''}</span>
-      <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm${playing === l.id ? '' : ' ghost'}" data-play="${l.id}">${playing === l.id ? 'Close' : 'Watch'}</button><a class="small" href="${watchUrl(l.id)}" target="_blank" rel="noopener" aria-label="Open ${esc(l.title)} on YouTube">YouTube</a></span></li>`
-    })
-    .join('')
+  $('player').innerHTML = playerHtml(cur)
+  $('lessons').innerHTML = lessonRows(m.lessons, watched, playing, watchUrl, (l) => (l.songs ? '<span class="songtag">songs</span>' : ''))
 }
 
 export function render(): void {

@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'Music Learning Lab',
         short_name: 'Music Lab',
-        description: 'Guitar tuner, chord diagrams and a daily practice routine',
+        description: 'Guitar and singing: lessons, tuner, pitch exercises and daily practice',
         theme_color: '#2e1d12',
         background_color: '#fbf8f4',
         display: 'standalone',
