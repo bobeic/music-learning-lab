@@ -100,3 +100,15 @@ input[type=range]{accent-color:var(--acc);width:200px;height:44px}
 .step .card>p{margin:4px 0 10px}
 .song p{margin:4px 0}
 #copyMsg{white-space:pre-wrap}
+.lessons{margin:0;padding:0;list-style:none;display:grid;gap:2px;counter-reset:l}
+.lessons li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.lessons li:first-child{border-top:0}
+.lessons .tick{width:36px;height:36px;font-size:16px;margin:4px}
+.lessons .t{font-weight:500}.lessons li.done .t{color:var(--soft)}
+.lessons .songtag{font-size:12px;font-weight:600;color:var(--ok);margin-left:6px}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:15px}
+#player{margin-bottom:10px}#player:empty{display:none}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.res{margin:0;padding-left:20px;display:grid;gap:6px}
+.chip.done{border-color:var(--ok)}

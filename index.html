@@ -21,17 +21,31 @@
 <main class="wrap">
 
 <section id="v-practice">
- <div class="row" style="justify-content:space-between;margin-bottom:16px">
-  <div><h2 id="wkTitle">Week 1</h2><div class="muted" id="wkSub"></div></div>
-  <div class="chips" id="wkPick" role="group" aria-label="Course week"></div>
+ <p class="muted small" style="margin:0 0 6px">JustinGuitar Beginner Course · Grade 1</p>
+ <div class="row spread" style="margin-bottom:6px">
+  <h2 id="modTitle">Module 1</h2>
+  <div class="chips" id="modPick" role="group" aria-label="Grade 1 module"></div>
  </div>
+ <p id="modFocus" style="margin:0 0 16px;max-width:70ch"></p>
+ <div class="card" id="lessonsCard">
+  <div class="row spread"><h3>Lessons <span id="lessonCount" class="muted small"></span></h3><a class="small" id="playlist" target="_blank" rel="noopener">Whole Grade 1 on YouTube</a></div>
+  <p class="muted small" style="margin:4px 0 10px">Justin's free video lessons, in his order. Watch them here, tick each one off as you go.</p>
+  <div id="player"></div>
+  <ol class="lessons" id="lessons"></ol>
+ </div>
+ <h2 style="margin:28px 0 12px">Today's practice</h2>
  <div class="steps" id="steps"></div>
  <div class="card" style="margin-top:24px">
-  <div class="row" style="justify-content:space-between"><h2>One-minute change scores</h2><a id="nLink" class="small" href="#" target="_blank" rel="noopener">Open the course in Notion</a></div>
+  <h2>One-minute change scores</h2>
   <p class="muted small" style="margin-top:0">Clean switches in 60 seconds, oldest to newest. Saved on this device.</p>
   <div class="prog" id="prog"></div>
   <p><button class="btn ghost" id="copyNotion" hidden>Copy scores for Notion</button></p>
   <p class="muted small" id="copyMsg"></p>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h2>More free help from JustinGuitar</h2>
+  <ul class="res" id="resources"></ul>
+  <p class="muted small" style="margin:8px 0 0">Lesson videos are Justin Sandercoe's (JustinGuitar), played from YouTube. The practice plan and song picks in this app are ours.</p>
  </div>
 </section>
 
@@ -70,7 +84,7 @@
 </section>
 
 <section id="v-chords" hidden>
- <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Your 9 chords</h2><div class="chips" id="chPick" role="group" aria-label="Filter by week"></div></div>
+ <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Chords</h2><div class="chips" id="chPick" role="group" aria-label="Filter by week"></div></div>
  <p class="muted" style="margin-top:0">Tap a chord to hear it. Dots show the finger: 1 index, 2 middle, 3 ring. <b>×</b> means don't play that string, <b>○</b> means play it open.</p>
  <div class="chords" id="chordGrid"></div>
 </section>

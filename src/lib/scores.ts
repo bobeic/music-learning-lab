@@ -3,9 +3,15 @@ export interface Score {
   change: string // "A → D"
   score: number
   date: string // YYYY-MM-DD, local
-  week: number
+  /** Grade 1 module the score was saved in. */
+  module?: number
+  /** Scores from the earlier 4-week course carry a week instead. */
+  week?: number
   at: string // ISO time saved
 }
+
+/** "Module 3", or "Old course week 2" for scores saved before the switch to Grade 1. */
+export const stageOf = (s: Score): string => (s.module ? `Module ${s.module}` : `Old course week ${s.week ?? '?'}`)
 
 /** Scores for one chord pair, oldest first. */
 export const historyFor = (all: Score[], change: string): Score[] =>
@@ -17,9 +23,9 @@ export function bestAndLast(all: Score[], change: string): { best: number; last:
   return { best: Math.max(...h.map((s) => s.score)), last: h[h.length - 1].score }
 }
 
-/** Pairs to show in the progress list: this week's first, then any others with scores. */
-export function pairsWithScores(all: Score[], weekPairs: string[]): string[] {
-  return [...new Set([...weekPairs, ...all.map((s) => s.change)])].filter((p) => all.some((s) => s.change === p))
+/** Pairs to show in the progress list: this module's first, then any others with scores. */
+export function pairsWithScores(all: Score[], modulePairs: string[]): string[] {
+  return [...new Set([...modulePairs, ...all.map((s) => s.change)])].filter((p) => all.some((s) => s.change === p))
 }
 
 /** Local date as YYYY-MM-DD (toISOString would give the UTC date). */
@@ -28,17 +34,18 @@ export function localDate(d = new Date()): string {
 }
 
 /**
- * Text to paste into the "Progress log" on the Notion course page, e.g.
- * "- Week 1: A → D 12, 15 · D → E 9".
+ * Text to paste into a Notion progress log, e.g.
+ * "- Module 1: D → A 12, 15 · A → E 9".
  */
 export function notionSummary(all: Score[]): string {
-  const weeks = [...new Set(all.map((s) => s.week))].sort((a, b) => a - b)
-  return weeks
-    .map((w) => {
-      const inWeek = all.filter((s) => s.week === w)
-      const pairs = [...new Set(inWeek.map((s) => s.change))]
-      const parts = pairs.map((p) => `${p} ${historyFor(inWeek, p).map((s) => s.score).join(', ')}`)
-      return `- Week ${w}: ${parts.join(' · ')}`
+  const rank = (s: Score) => (s.module ? 100 + s.module : (s.week ?? 0))
+  const stages = [...new Set([...all].sort((a, b) => rank(a) - rank(b)).map(stageOf))]
+  return stages
+    .map((st) => {
+      const inStage = all.filter((s) => stageOf(s) === st)
+      const pairs = [...new Set(inStage.map((s) => s.change))]
+      const parts = pairs.map((p) => `${p} ${historyFor(inStage, p).map((s) => s.score).join(', ')}`)
+      return `- ${st}: ${parts.join(' · ')}`
     })
     .join('\n')
 }

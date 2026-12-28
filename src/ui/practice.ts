@@ -1,9 +1,9 @@
-import { COURSE_URL, PATTERNS, WEEKS, knownChords, pairName } from '../lib/course.ts'
+import { GRADE1_PLAYLIST, MODULES, PATTERNS, RESOURCES, embedUrl, knownChords, pairName, watchUrl } from '../lib/course.ts'
 import { type Score, bestAndLast, historyFor, localDate, notionSummary, pairsWithScores } from '../lib/scores.ts'
 import { audio, blip } from './audio.ts'
 import { $, chordButton, esc, store } from './dom.ts'
 
-let week = store.get('gp.week', 1)
+let mod = store.get('gp.module', 1)
 let pair = 0
 let phase: 'idle' | 'count' | 'run' | 'score' = 'idle'
 let score = 0
@@ -12,8 +12,10 @@ let timer = 0
 let scheduled: OscillatorNode[] = []
 let scores: Score[] = store.get<Score[]>('gp.scores', [])
 let done = store.get<Record<string, boolean | string>>('gp.done', {})
+let watched = store.get<Record<string, boolean>>('gp.lessons', {})
+let playing = ''
 
-const W = () => WEEKS[week - 1]
+const W = () => MODULES[mod - 1]
 const currentPair = () => W().changes[pair] ?? W().changes[0]
 const isDone = (k: string) => done.d === localDate() && !!done[k]
 function markDone(k: string, value: boolean): void {
@@ -23,13 +25,34 @@ function markDone(k: string, value: boolean): void {
 }
 
 export function initPractice(): void {
-  $('nLink').setAttribute('href', COURSE_URL)
-  $('wkPick').addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-wk]')
+  $('playlist').setAttribute('href', GRADE1_PLAYLIST)
+  $('resources').innerHTML = RESOURCES.map((r) => `<li><a href="${r.url}" target="_blank" rel="noopener">${esc(r.title)}</a>: ${esc(r.what)}</li>`).join('')
+  $('lessons').addEventListener('click', (e) => {
+    const t = e.target as HTMLElement
+    const w = t.closest<HTMLElement>('[data-watched]')
+    if (w) {
+      const id = w.dataset.watched!
+      watched[id] = !watched[id]
+      store.set('gp.lessons', watched)
+      renderLessons()
+      renderModulePicker()
+      return
+    }
+    const p = t.closest<HTMLElement>('[data-play]')
+    if (p) {
+      playing = playing === p.dataset.play ? '' : p.dataset.play!
+      stopMet()
+      renderLessons()
+      if (playing) $('player').scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  })
+  $('modPick').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mod]')
     if (!b) return
-    week = Number(b.dataset.wk)
-    store.set('gp.week', week)
+    mod = Number(b.dataset.mod)
+    store.set('gp.module', mod)
     pair = 0
+    playing = ''
     resetTimer()
     met.bpm = 0
     stopMet()
@@ -48,6 +71,15 @@ export function initPractice(): void {
     if (d) {
       markDone(d.dataset.done!, !isDone(d.dataset.done!))
       render()
+      return
+    }
+    const sl = t.closest<HTMLElement>('[data-song-lesson]')
+    if (sl) {
+      e.preventDefault()
+      playing = sl.dataset.songLesson!
+      stopMet()
+      renderLessons()
+      $('player').scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
     if (t.id === 'metBtn') {
@@ -80,14 +112,42 @@ export function initPractice(): void {
 
 const clamp = (n: number) => Math.max(0, Math.min(99, n))
 
+function renderModulePicker(): void {
+  $('modPick').innerHTML = MODULES.map((m) => {
+    const all = m.lessons.every((l) => watched[l.id])
+    return `<button class="chip${all ? ' done' : ''}" data-mod="${m.n}" aria-pressed="${m.n === mod}" aria-label="Module ${m.n}${all ? ', all lessons watched' : ''}">${all ? '✓ ' : ''}${m.n}</button>`
+  }).join('')
+}
+
+function renderLessons(): void {
+  const m = W()
+  const n = m.lessons.filter((l) => watched[l.id]).length
+  $('lessonCount').textContent = `${n} of ${m.lessons.length} watched`
+  const cur = m.lessons.find((l) => l.id === playing)
+  // The player loads only when asked: nothing is sent to YouTube until you tap Watch.
+  $('player').innerHTML = cur
+    ? `<div class="vid"><iframe src="${embedUrl(cur.id)}" title="${esc(cur.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`
+    : ''
+  $('lessons').innerHTML = m.lessons
+    .map((l) => {
+      const on = !!watched[l.id]
+      return `<li class="${on ? 'done' : ''}"><button class="tick" data-watched="${l.id}" aria-pressed="${on}" aria-label="Watched ${esc(l.title)}">${on ? '✓' : ''}</button>
+      <span class="t">${esc(l.title)}${l.songs ? '<span class="songtag">songs</span>' : ''}</span>
+      <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm${playing === l.id ? '' : ' ghost'}" data-play="${l.id}">${playing === l.id ? 'Close' : 'Watch'}</button><a class="small" href="${watchUrl(l.id)}" target="_blank" rel="noopener" aria-label="Open ${esc(l.title)} on YouTube">YouTube</a></span></li>`
+    })
+    .join('')
+}
+
 export function render(): void {
   const w = W()
-  $('wkTitle').textContent = `Week ${w.n}: ${w.title}`
-  $('wkSub').textContent = `${w.sub} · 15 minutes a day, 5 days a week`
-  $('wkPick').innerHTML = WEEKS.map((x) => `<button class="chip" data-wk="${x.n}" aria-pressed="${x.n === week}">Week ${x.n}</button>`).join('')
+  $('modTitle').textContent = `Module ${w.n}: ${w.title}`
+  $('modFocus').textContent = w.focus
+  renderModulePicker()
+  renderLessons()
   const pr = currentPair()
   const bl = bestAndLast(scores, pairName(pr))
   const pat = PATTERNS[w.pattern]
+  const songLesson = w.lessons.find((l) => l.songs)
   const bpm = met.bpm || w.bpm
 
   const steps = [
@@ -95,7 +155,7 @@ export function render(): void {
     {
       k: 'shapes', t: 'Shapes', m: '4 min',
       b: `<p>Make each chord slowly, strum once, check every string rings. If one buzzes, press closer to the fret wire. Tap a chord to hear how it should sound.</p>
-      <div class="chords sm">${knownChords(week).map((n) => chordButton(n, 120, w.chords.includes(n) ? '<span class="new">new</span>' : '')).join('')}</div>`,
+      <div class="chords sm">${knownChords(mod).map((n) => chordButton(n, 120, w.newChords.includes(n) ? '<span class="new">new</span>' : '')).join('')}</div>`,
     },
     {
       k: 'changes', t: 'One-minute changes', m: '5 min',
@@ -106,7 +166,7 @@ export function render(): void {
       <p class="muted small center">${bl ? `Last time ${bl.last}, best ${bl.best}.` : 'No score for this pair yet.'}</p>`,
     },
     {
-      k: 'song', t: 'Play a song', m: '5 min',
+      k: 'song', t: 'Strum and play a song', m: '5 min',
       b: `${w.songs
         .map(
           (s) => `<div class="song"><h3>${esc(s.title)} <span>${esc(s.artist)}</span></h3>
@@ -116,9 +176,10 @@ export function render(): void {
         <a class="small" href="https://open.spotify.com/search/${encodeURIComponent(`${s.title} ${s.artist}`)}" target="_blank" rel="noopener">Find it on Spotify</a></div>`,
         )
         .join('')}
+      ${songLesson ? `<p class="small">${w.songs.length ? 'More songs' : 'Songs for this module'}: Justin's <a href="#" data-song-lesson="${songLesson.id}">${esc(songLesson.title)}</a> lesson.</p>` : ''}
       <div class="card inset">
         <div class="row spread"><b>Strum: ${pat.name}</b><span class="muted small">Keep the hand moving down and up; miss the strings on the gaps.</span></div>
-        <div class="pat" id="pat">${[...pat.slots].map((c, i) => `<div class="${c === '-' ? 'rest' : ''}">${c === '-' ? '·' : c}<small>${i % 2 ? 'and' : i / 2 + 1}</small></div>`).join('')}</div>
+        <div class="pat" id="pat" style="grid-template-columns:repeat(${pat.slots.length},minmax(0,1fr))">${[...pat.slots].map((c, i) => `<div class="${c === '-' ? 'rest' : ''}">${c === '-' ? '·' : c}<small>${pat.counts[i]}</small></div>`).join('')}</div>
         <div class="row"><button class="btn" id="metBtn">${met.on ? 'Stop' : 'Start'} strum guide</button>
           <label class="row small nowrap" for="bpm">Speed <input type="range" id="bpm" min="40" max="120" step="2" value="${bpm}"><b id="bpmV">${bpm}</b> bpm</label></div>
       </div>`,
@@ -202,7 +263,7 @@ function timerAction(a: string): void {
     score = clamp(score + (a === 'inc' ? 1 : -1))
     $<HTMLInputElement>('score').value = String(score)
   } else if (a === 'save') {
-    scores.push({ change: pairName(currentPair()), score, date: localDate(), week, at: new Date().toISOString() })
+    scores.push({ change: pairName(currentPair()), score, date: localDate(), module: mod, at: new Date().toISOString() })
     store.set('gp.scores', scores)
     resetTimer()
     markDone('changes', true)
@@ -261,11 +322,12 @@ export function stopMet(): void {
 
 function schedule(): void {
   const a = audio()
+  const p = PATTERNS[W().pattern]
   while (met.next < a.currentTime + 0.12) {
-    const i = met.slot % 8
-    if (i % 2 === 0) blip(met.next, i === 0, 0.04) // click on the beats, accent on beat 1
+    const i = met.slot % p.slots.length
+    if (i % p.perClick === 0) blip(met.next, p.accents.includes(i), 0.04) // click on the beats, accent on beat 1
     met.queue.push({ t: met.next, i })
-    met.next += 60 / met.bpm / 2
+    met.next += 60 / met.bpm / p.perClick
     met.slot++
   }
 }
