@@ -1,5 +1,5 @@
 import { STRINGS } from '../lib/course.ts'
-import { IN_TUNE_CENTS, advice, cents, detectPitch, median, nearestString, noteOf } from '../lib/pitch.ts'
+import { IN_TUNE_CENTS, advice, cents, detectPitch, foldOctave, median, nearestString, noteOf } from '../lib/pitch.ts'
 import { audio, pluck } from './audio.ts'
 import { $, esc } from './dom.ts'
 
@@ -15,6 +15,7 @@ let lastHeard = 0
 let readings: number[] = []
 let lock = -1 // -1 = pick the nearest string automatically
 let inTuneFrames = 0
+let shown = { string: -1, cents: 0 } // smoothed value on screen
 const tuned = new Set<number>()
 
 export function initTuner(): void {
@@ -50,6 +51,9 @@ function renderStrings(): void {
 async function startTuner(): Promise<void> {
   const msg = $('micMsg')
   msg.hidden = true
+  // Make the audio engine now, while we're still inside the tap. iPhones won't start it later
+  // (after waiting for the mic permission), and then the tuner hears only silence.
+  const a = audio()
   try {
     // Echo cancellation and noise suppression are made for voices and would bend the pitch.
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
@@ -62,7 +66,7 @@ async function startTuner(): Promise<void> {
         : 'The app needs the microphone to hear your guitar. Allow it in your browser settings and try again. You can still tune by ear: tap a string under the dial to hear its note.'
     return
   }
-  const a = audio()
+  if (a.state !== 'running') await a.resume()
   source = a.createMediaStreamSource(stream)
   analyser = a.createAnalyser()
   analyser.fftSize = 4096
@@ -93,18 +97,22 @@ function tick(now: number): void {
   if (f < 0) {
     if (readings.length && now - lastHeard > 900) {
       readings = []
+      shown = { string: -1, cents: 0 }
       gauge.classList.remove('intune')
       $('needle').style.transform = 'rotate(0deg)'
     }
     return
   }
   lastHeard = now
-  readings.push(f)
+  readings.push(foldOctave(f, lock < 0 ? STRINGS.map((x) => x.freq) : [STRINGS[lock].freq]))
   if (readings.length > 5) readings.shift()
   const fm = median(readings)
   const si = lock < 0 ? nearestString(fm) : lock
   const s = STRINGS[si]
-  const c = cents(fm, s.freq)
+  // Smooth what's shown so the needle glides instead of twitching; jump straight to a new string.
+  const raw = cents(fm, s.freq)
+  shown = si === shown.string ? { string: si, cents: shown.cents + 0.35 * (raw - shown.cents) } : { string: si, cents: raw }
+  const c = shown.cents
   $('needle').style.transform = `rotate(${(Math.max(-50, Math.min(50, c)) / 50) * 80}deg)`
   const note = noteOf(fm)
   $('note').innerHTML = `${esc(note.name)}<sub>${note.octave}</sub>`
