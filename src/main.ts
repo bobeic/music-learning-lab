@@ -1,13 +1,15 @@
 import './style.css'
 import { EXTRA_CHORDS, MODULES, knownChords } from './lib/course.ts'
 import { strum } from './ui/audio.ts'
+import { initChordCheck, renderChordCheck, stopChordCheck } from './ui/chordcheck.ts'
 import { $, chordButton, store } from './ui/dom.ts'
 import { initPractice, stopMet } from './ui/practice.ts'
 import { initSingback, renderSingback, stopSingback } from './ui/singback.ts'
 import { initSinging, renderSinging, stopSingVideo } from './ui/singing.ts'
+import { initSongs, renderSongs, stopSongs } from './ui/songs.ts'
 import { initTuner, stopTuner } from './ui/tuner.ts'
 
-const TABS = { practice: 'guitar', tune: 'guitar', chords: 'guitar', sing: 'singing', singback: 'singing' } as const
+const TABS = { practice: 'guitar', tune: 'guitar', chords: 'guitar', check: 'guitar', sing: 'singing', singback: 'singing', songs: 'singing' } as const
 type Tab = keyof typeof TABS
 const TAGLINE = { guitar: 'Tune, learn the shapes, do your 15 minutes.', singing: 'Warm up, match some notes, sing something.' }
 
@@ -26,7 +28,11 @@ function show(hash: string): void {
   if (t !== 'tune') stopTuner()
   if (t !== 'practice') stopMet()
   if (t !== 'singback') stopSingback()
+  if (t !== 'check') stopChordCheck()
+  if (t !== 'songs') stopSongs()
   if (t === 'singback') renderSingback()
+  if (t === 'check') renderChordCheck()
+  if (t === 'songs') renderSongs()
   if (t === 'sing') renderSinging()
   else stopSingVideo()
 }
@@ -56,6 +62,8 @@ initTuner()
 initPractice()
 initSinging()
 initSingback()
+initChordCheck()
+void initSongs()
 renderChords()
 addEventListener('hashchange', () => show(location.hash.slice(1)))
 show(location.hash.slice(1))

@@ -145,7 +145,7 @@ export function render(): void {
     { k: 'tune', t: 'Tune up', m: '1 min', b: `<p>Every string, every time. <a href="#tune">Open the tuner</a></p>` },
     {
       k: 'shapes', t: 'Shapes', m: '4 min',
-      b: `<p>Make each chord slowly, strum once, check every string rings. If one buzzes, press closer to the fret wire. Tap a chord to hear how it should sound.</p>
+      b: `<p>Make each chord slowly, strum once, check every string rings. If one buzzes, press closer to the fret wire. Tap a chord to hear how it should sound, or <a href="#check">let the app check yours</a>.</p>
       <div class="chords sm">${knownChords(mod).map((n) => chordButton(n, 120, w.newChords.includes(n) ? '<span class="new">new</span>' : '')).join('')}</div>`,
     },
     {

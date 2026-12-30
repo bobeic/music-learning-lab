@@ -92,7 +92,7 @@ export function renderSinging(): void {
     { k: 'daily', t: "This module's exercise", m: `${daily.mins} min`, b: `<p>The same video each day. It gets easier because you repeat it.</p>${videoRows('daily', [daily])}` },
     {
       k: 'song', t: 'Sing a song', m: '5 min',
-      b: `<p>${esc(m.songTask)}</p>${m.songs
+      b: `<p>${esc(m.songTask)}</p><p class="small">Want to know how you did? <a href="#songs">Sing a song with feedback</a>.</p>${m.songs
         .map((s) => `<div class="song"><h3>${esc(s.title)} <span>${esc(s.artist)}</span></h3><p class="muted small">${esc(s.tip)}</p>
         <a class="small" href="https://open.spotify.com/search/${encodeURIComponent(`${s.title} ${s.artist}`)}" target="_blank" rel="noopener">Find it on Spotify</a></div>`)
         .join('')}<div style="margin-top:12px"><p class="muted small">Sung for a while? Finish with this.</p>${videoRows('cool', [COOLDOWN[v]])}</div>`,

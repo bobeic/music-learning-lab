@@ -9,13 +9,19 @@ Toby's music practice app, for guitar and singing (switch at the top). Guitar fo
   your own Spotify likes that fit the chords you know.
 - **Tuner:** listens through the microphone and finds the nearest string. Tap a string to hear
   its note and tune by ear.
+- **Check:** strum a chord and hear whether it's right, go string by string to find the finger to fix,
+  or play chord changes in time and see which were late or wrong.
 - **Chords:** the 8 Grade 1 chords (and easy Fmaj7/Bm7 for songs) with finger numbers. Tap one to hear it.
 
-Singing has two tabs:
+Singing has three tabs:
 
 - **Practice:** seven beginner modules of free video lessons, plus a daily routine: a warm-up for your
   voice, a sing-back exercise, the module's sing-along video, and a song.
 - **Sing it back:** the app plays a few notes, you sing them, and it shows which were in tune.
+- **Songs:** sing a whole song over the music (headphones on) and see which lines and notes were too
+  low, too high, late or missing. Practise one line, or listen back to yourself. Four traditional songs
+  are built in; add your own from a vocals file and an instrumental file (a stem splitter makes both).
+  Your songs stay in the browser (IndexedDB) and never go in this public repo.
 
 Live app: https://bobeic.github.io/music-learning-lab/ (Safari → Share → Add to Home Screen).
 Works offline once installed.
@@ -38,6 +44,10 @@ npm run build      # static site in dist/
 - `src/lib/scores.ts`: one-minute change scores and the Notion summary.
 - `src/lib/singing.ts`: the singing modules, videos and song picks.
 - `src/lib/singback.ts`: the sing-back exercises and how each note is judged (within half a semitone, any octave).
+- `src/lib/sing-song.ts`: turns a singer's voice into notes and lines, and judges your take against them.
+- `src/lib/songs.ts`, `render.ts`: the built-in songs, and the backing and guide tune made from them.
+- `src/lib/chordcheck.ts`: which chord a strum sounds like, which string is wrong, and timed changes.
+- `src/ui/recorder.ts`: records the microphone on the audio clock, so it lines up with the music.
 - `src/ui/`: the screens. `src/main.ts` switches between them.
 
 Scores are kept in the browser (localStorage). "Copy scores for Notion" copies a summary
