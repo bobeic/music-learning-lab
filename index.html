@@ -17,7 +17,7 @@
 <header><div class="wrap">
  <div class="top"><div><h1>Music Learning Lab</h1><p id="tagline"></p></div>
   <div class="switch" role="group" aria-label="What to practise"><a href="#practice" data-area="guitar">Guitar</a><a href="#sing" data-area="singing">Singing</a></div></div>
- <nav aria-label="Sections"><a href="#practice" data-tab="practice" data-in="guitar">Practice</a><a href="#tune" data-tab="tune" data-in="guitar">Tuner</a><a href="#chords" data-tab="chords" data-in="guitar">Chords</a><a href="#sing" data-tab="sing" data-in="singing">Practice</a><a href="#singback" data-tab="singback" data-in="singing">Sing it back</a></nav>
+ <nav aria-label="Sections"><a href="#practice" data-tab="practice" data-in="guitar">Practice</a><a href="#tune" data-tab="tune" data-in="guitar">Tuner</a><a href="#chords" data-tab="chords" data-in="guitar">Chords</a><a href="#check" data-tab="check" data-in="guitar">Check</a><a href="#sing" data-tab="sing" data-in="singing">Practice</a><a href="#singback" data-tab="singback" data-in="singing">Sing it back</a><a href="#songs" data-tab="songs" data-in="singing">Songs</a></nav>
 </div></header>
 <main class="wrap">
 
@@ -134,6 +134,69 @@
   <div class="prog" id="sbProg"></div>
  </div>
  <p class="muted small">No sound on iPhone? Turn the ringer switch on. The microphone is only listened to on your device, never recorded or sent anywhere.</p>
+</section>
+<section id="v-check" hidden>
+ <h2>Chord check</h2>
+ <p class="muted" style="margin-top:0" id="ccWhat"></p>
+ <div class="chips" id="ccMode" role="group" aria-label="What to check" style="margin-bottom:14px"></div>
+ <div class="stage" id="ccStage">
+  <div id="ccPhase" class="phase" aria-live="polite"></div>
+  <div id="ccShow"></div>
+  <ol id="ccStrings" class="cstrings"></ol>
+  <p id="ccMsg" class="smsg" aria-live="polite"></p>
+  <button class="btn big" id="ccGo">Start</button>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="chips" id="ccChords" role="group" aria-label="Chord"></div>
+  <div id="ccSpeed">
+   <div class="row"><label for="ccLoop"><b>Chords</b></label><select id="ccLoop"></select></div>
+   <label class="row nowrap" for="ccBpm"><b>Speed</b> <input type="range" id="ccBpm" min="40" max="120" step="2"><b id="ccBpmV"></b> bpm</label>
+  </div>
+  <div class="row" style="margin-top:12px"><b>Capo</b><button class="chip" data-capo="-1" aria-label="Capo one fret lower">−</button><span id="ccCapo" style="min-width:52px;text-align:center"></span><button class="chip" data-capo="1" aria-label="Capo one fret higher">+</button><span class="muted small">Set this if you have a capo on, or every chord will sound wrong.</span></div>
+ </div>
+ <div class="card small" style="margin-top:16px">
+  <b>How sure is it?</b>
+  <ul style="margin:6px 0 0;padding-left:20px">
+   <li><a href="#tune">Tune up</a> first. An out-of-tune guitar looks like wrong chords.</li>
+   <li>It is good at telling one chord from another, and at spotting a finger on the wrong fret.</li>
+   <li>A muted string is hard to hear inside a strum, because other strings play the same note. String by string finds those.</li>
+  </ul>
+ </div>
+</section>
+
+<section id="v-songs" hidden>
+ <h2>Sing a song</h2>
+ <p class="muted" style="margin-top:0">Sing along, and see which lines and notes were off. <b>Wear headphones</b>, or the microphone hears the music as well as you and the score means nothing. Wired ones work best.</p>
+ <div class="chips" id="ssPick" role="group" aria-label="Song" style="margin-bottom:14px"></div>
+ <div class="stage" id="ssStage">
+  <div id="ssPhase" class="phase" aria-live="polite"></div>
+  <svg id="ssRoll" viewBox="0 0 440 260" role="img" aria-label="The notes to sing scrolling past, with your voice drawn over them"></svg>
+  <p id="ssMsg" class="smsg" aria-live="polite"></p>
+  <div class="row center"><button class="btn big" id="ssGo">Start singing</button><button class="btn ghost light" id="ssHear" style="margin:0">Just play it</button></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <p id="ssAbout" style="margin:0 0 10px"></p>
+  <div class="row"><button class="chip" id="ssGuide"></button><span class="muted small">Turn it off once you know the tune.</span></div>
+  <div class="row" id="ssKeyRow" style="margin-top:10px"><b>Key</b><button class="chip" data-key="-1" aria-label="One semitone lower">−</button><span id="ssKey" style="min-width:64px;text-align:center"></span><button class="chip" data-key="1" aria-label="One semitone higher">+</button><span class="muted small">Too high or too low for you? Move it.</span></div>
+  <button class="btn ghost" id="ssRemove" style="margin-top:12px" hidden>Remove this song</button>
+ </div>
+ <div id="ssResult" style="margin-top:16px"></div>
+ <div class="card" style="margin-top:16px">
+  <h2>Your scores</h2>
+  <div class="prog" id="ssProg"></div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <h2>Add your own song</h2>
+  <p style="margin-top:0">The app needs two files of the same song: <b>just the singer</b>, to learn the tune, and <b>just the music</b>, for you to sing over.</p>
+  <ol style="padding-left:20px;margin:0 0 14px">
+   <li>Put your song file into <a href="https://moises.ai" target="_blank" rel="noopener">Moises</a> and split it into vocals and instrumental. It’s free for a few songs a month.</li>
+   <li>Save both files, then pick them together here.</li>
+  </ol>
+  <label class="btn" for="ssFiles">Choose the two files</label><input type="file" id="ssFiles" accept="audio/*,.mp3,.m4a,.wav" multiple>
+  <p id="ssAddMsg" aria-live="polite"></p>
+  <p class="muted small" style="margin:0">Songs you add stay on this device. They are never uploaded.</p>
+ </div>
+ <p class="muted small">This checks pitch and timing. It can’t judge tone, breathing or feeling, so use “Hear me” for those: listen to yourself, then to the tune. Your recordings are gone when you close the page.</p>
 </section>
 </main>
 

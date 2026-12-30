@@ -20,7 +20,7 @@ nav{display:flex;gap:4px;margin-top:16px}
 nav a{flex:1;max-width:180px;text-align:center;padding:12px 8px;border-radius:12px 12px 0 0;text-decoration:none;color:#e6d6c7;font-weight:600;font-size:17px;min-height:44px}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
 main{padding:20px 16px 60px}
-section[hidden]{display:none}
+[hidden]{display:none!important}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .muted{color:var(--soft)}.small{font-size:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--acc);color:#fff;font-weight:600}
@@ -134,3 +134,35 @@ a.btn{text-decoration:none}
  .vrow{grid-template-columns:minmax(0,1fr);gap:6px}
  #v-sing .row .btn.sm,.vrow .btn.sm{min-width:92px}
 }
+
+/* songs and chord check */
+.stage .phase{font:700 34px/1.1 "Barlow Condensed",sans-serif;min-height:38px}
+.stage.sing .phase,.stage[data-tone=good] .phase{color:#3fe0c5}.stage[data-tone=bad] .phase{color:#ffb454}
+.smsg{margin:4px auto 12px;max-width:52ch}.smsg:empty{display:none}
+#ssFiles{position:absolute;width:1px;height:1px;opacity:0}
+#ssFiles:focus-visible{outline:none}label:has(+#ssFiles:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+label.btn{cursor:pointer}
+#ssAddMsg:empty{display:none}
+.sline{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.sline p{margin:6px 0 10px}
+.pct{font:700 24px/1.2 "Barlow Condensed",sans-serif}
+.pct.good{color:var(--ok)}.pct.mid{color:light-dark(#a86200,#ffb454)}.pct.bad{color:var(--acc2)}
+.words{font-size:19px;font-weight:600}
+.words .flat,.words .sharp{color:light-dark(#a86200,#ffb454)}.words .missed{color:var(--soft);font-weight:400}
+.mini{width:100%;height:54px;display:block}
+.mini .good{fill:var(--ok)}.mini .flat,.mini .sharp{fill:light-dark(#d98200,#ffb454)}.mini .missed{fill:var(--line)}
+#ccShow .chord{max-width:190px;margin:10px auto;color:var(--ink)}
+.cstrings{list-style:none;margin:0 auto 12px;padding:0;max-width:520px;text-align:left;display:grid;gap:4px}
+.cstrings[hidden]{display:none}
+.cstrings li{display:grid;grid-template-columns:28px minmax(0,1fr) 20px;gap:10px;align-items:center;background:var(--wood2);border-radius:10px;padding:8px 12px}
+.cstrings b{font:700 22px "Barlow Condensed",sans-serif}.cstrings i{font-style:normal;font-weight:700}
+.cstrings .skip{opacity:.45}.cstrings .now{box-shadow:inset 0 0 0 2px var(--acc)}
+.cstrings .good i{color:#3fe0c5}.cstrings .bad{box-shadow:inset 0 0 0 2px #ffb454}.cstrings .bad i{color:#ffb454}
+.cbars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.cbars div{background:var(--wood2);border-radius:12px;padding:10px 4px}
+.cbars b{display:block;font:700 32px/1 "Barlow Condensed",sans-serif}
+.cbars .now{background:var(--acc);color:#fff}.cbars .good{box-shadow:inset 0 0 0 2px #3fe0c5}.cbars .good small{color:#3fe0c5}
+.cbars .slow,.cbars .wrong{box-shadow:inset 0 0 0 2px #ffb454}.cbars .slow small,.cbars .wrong small{color:#ffb454}.cbars .missed{opacity:.6}
+.beats{display:flex;gap:10px;justify-content:center;margin:0 0 12px}
+.beats i{width:16px;height:16px;border-radius:50%;background:var(--wood2)}.beats i.now{background:var(--acc)}
+select{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:6px 12px;max-width:100%}

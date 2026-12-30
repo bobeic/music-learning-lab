@@ -28,6 +28,10 @@ TypeScript, Vite, vanilla DOM (no framework), Node 22, vite-plugin-pwa, Vitest. 
   Fetching many watch pages gets this environment rate-limited (429); oembed and playlist pages are fine.
 - The tuner must stay accurate: `tests/lib.test.ts` checks detection and the reference tones to within a few cents.
 
+- Feedback features: `sing-song.ts` (songs) and `chordcheck.ts` (chords). Thresholds were set on real recordings
+  (VocalSet singers, GuitarSet strums, tonejs guitar samples), so re-check on those before changing them.
+  Only public-domain songs go in `songs.ts`. Toby's commercial songs are added in the app and stay on the device.
+
 ## Next up
 
 1. Log scores to the Notion "Guitar practice log" DB (collection://43dcfe2d-6cd6-81e5-a211-000b867f1672,
